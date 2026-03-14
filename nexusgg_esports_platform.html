@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS GG — Esports Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --neon: #00E5FF;
+    --neon2: #FF3D6B;
+    --gold: #FFD700;
+    --bg0: #070B10;
+    --bg1: #0D1219;
+    --bg2: #111820;
+    --bg3: #1A2230;
+    --border: rgba(0,229,255,0.12);
+    --border2: rgba(0,229,255,0.25);
+    --text1: #E8F0F8;
+    --text2: #7A8FA6;
+    --text3: #4A5F78;
+    --ff: 'Rajdhani', sans-serif;
+    --fb: 'Barlow', sans-serif;
+  }
+
+  body { background: var(--bg0); color: var(--text1); font-family: var(--fb); min-height: 100vh; }
+
+  /* NAV */
+  .nav {
+    display: flex; align-items: center;
+    background: var(--bg1); border-bottom: 1px solid var(--border);
+    padding: 0 20px; position: sticky; top: 0; z-index: 100;
+    justify-content: space-between;
+  }
+  .logo {
+    font-family: var(--ff); font-size: 20px; font-weight: 700;
+    color: var(--neon); letter-spacing: 3px; padding: 14px 0;
+    text-shadow: 0 0 18px rgba(0,229,255,0.4);
+  }
+  .logo span { color: var(--neon2); }
+  .nav-tabs { display: flex; gap: 0; }
+  .tab {
+    padding: 16px 14px; font-family: var(--ff); font-size: 13px;
+    font-weight: 600; letter-spacing: 1.5px; color: var(--text2);
+    cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all .2s; text-transform: uppercase; white-space: nowrap;
+  }
+  .tab:hover { color: var(--neon); }
+  .tab.active { color: var(--neon); border-bottom-color: var(--neon); }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .btn-reg {
+    background: linear-gradient(135deg, var(--neon2), #c42d55);
+    color: #fff; font-family: var(--ff); font-weight: 700;
+    font-size: 12px; letter-spacing: 1.5px; padding: 8px 18px;
+    border: none; border-radius: 2px; cursor: pointer;
+    text-transform: uppercase;
+  }
+  .btn-reg:hover { opacity: .85; }
+
+  /* MAIN */
+  .page { display: none; padding: 24px 20px; }
+  .page.active { display: block; }
+
+  /* REGISTER PAGE */
+  .register-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+    max-width: 900px; margin: 0 auto;
+  }
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 4px; padding: 24px;
+  }
+  .card-title {
+    font-family: var(--ff); font-size: 16px; font-weight: 700;
+    letter-spacing: 2px; color: var(--neon); text-transform: uppercase;
+    margin-bottom: 18px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .form-row { margin-bottom: 14px; }
+  .form-label {
+    font-size: 11px; letter-spacing: 1.5px; color: var(--text2);
+    text-transform: uppercase; font-weight: 600; margin-bottom: 6px; display: block;
+  }
+  .form-input, .form-select {
+    width: 100%; background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text1); font-family: var(--fb); font-size: 14px;
+    padding: 9px 12px; border-radius: 2px; outline: none;
+    transition: border-color .2s;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--neon); }
+  .form-select option { background: var(--bg3); }
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-input-wrap { position: relative; }
+  .stat-suffix {
+    position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+    font-size: 11px; color: var(--text3);
+  }
+  .game-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .chip {
+    padding: 5px 12px; border: 1px solid var(--border); border-radius: 2px;
+    font-size: 12px; font-weight: 600; cursor: pointer; color: var(--text2);
+    font-family: var(--ff); letter-spacing: 1px; transition: all .2s;
+  }
+  .chip:hover, .chip.sel { border-color: var(--neon); color: var(--neon); background: rgba(0,229,255,0.06); }
+  .chip.sel { text-shadow: 0 0 8px rgba(0,229,255,0.4); }
+  .role-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .role-chip {
+    padding: 4px 10px; border: 1px solid var(--border); border-radius: 2px;
+    font-size: 11px; cursor: pointer; color: var(--text2);
+    font-family: var(--ff); letter-spacing: 1px; transition: all .2s;
+  }
+  .role-chip:hover, .role-chip.sel { border-color: var(--neon2); color: var(--neon2); background: rgba(255,61,107,0.06); }
+  .btn-primary {
+    background: var(--neon); color: var(--bg0); font-family: var(--ff);
+    font-weight: 700; font-size: 13px; letter-spacing: 2px; padding: 11px 24px;
+    border: none; border-radius: 2px; cursor: pointer; text-transform: uppercase;
+    width: 100%; margin-top: 6px; transition: opacity .2s;
+  }
+  .btn-primary:hover { opacity: .85; }
+  .profile-preview {
+    background: var(--bg1); border: 1px solid var(--border); border-radius: 4px;
+    padding: 20px; text-align: center;
+  }
+  .avatar-ring {
+    width: 72px; height: 72px; border-radius: 50%;
+    border: 2px solid var(--neon); margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg3); font-family: var(--ff); font-size: 26px;
+    color: var(--neon); font-weight: 700;
+    box-shadow: 0 0 20px rgba(0,229,255,0.2);
+  }
+  .player-handle { font-family: var(--ff); font-size: 18px; font-weight: 700; color: var(--text1); }
+  .player-tag { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .rank-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,215,0,0.1); border: 1px solid rgba(255,215,0,0.3);
+    color: var(--gold); font-family: var(--ff); font-size: 12px; font-weight: 700;
+    padding: 4px 12px; border-radius: 2px; margin-top: 10px; letter-spacing: 1.5px;
+  }
+  .stat-row { display: flex; justify-content: space-around; margin-top: 16px; }
+  .stat-item { text-align: center; }
+  .stat-num { font-family: var(--ff); font-size: 20px; font-weight: 700; color: var(--neon); }
+  .stat-lbl { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  /* FIND TEAM / FIND PLAYERS */
+  .finder-layout { display: grid; grid-template-columns: 260px 1fr; gap: 20px; }
+  .filter-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; padding: 20px; height: fit-content; }
+  .filter-title { font-family: var(--ff); font-size: 13px; font-weight: 700; letter-spacing: 2px; color: var(--text2); text-transform: uppercase; margin-bottom: 14px; }
+  .filter-section { margin-bottom: 18px; }
+  .filter-label { font-size: 11px; letter-spacing: 1.2px; color: var(--text3); text-transform: uppercase; margin-bottom: 8px; font-weight: 600; }
+  .filter-chip {
+    display: inline-block; padding: 4px 10px; margin: 3px 3px 0 0;
+    border: 1px solid var(--border); border-radius: 2px; font-size: 11px;
+    cursor: pointer; color: var(--text2); font-family: var(--ff); letter-spacing: 1px; transition: all .2s;
+  }
+  .filter-chip:hover, .filter-chip.active { border-color: var(--neon); color: var(--neon); background: rgba(0,229,255,0.05); }
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .player-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 4px;
+    padding: 18px; cursor: pointer; transition: border-color .2s, background .2s;
+  }
+  .player-card:hover { border-color: var(--neon2); background: var(--bg3); }
+  .pc-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .pc-avatar {
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--neon);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--ff); font-size: 16px; font-weight: 700; color: var(--neon);
+    background: var(--bg1); flex-shrink: 0;
+  }
+  .pc-name { font-family: var(--ff); font-size: 15px; font-weight: 700; color: var(--text1); }
+  .pc-game { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .pc-role {
+    display: inline-block; background: rgba(255,61,107,0.1); border: 1px solid rgba(255,61,107,0.3);
+    color: var(--neon2); font-family: var(--ff); font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 2px; letter-spacing: 1.5px; margin-bottom: 10px;
+  }
+  .pc-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .pc-stat { text-align: center; background: var(--bg1); border-radius: 2px; padding: 6px 4px; }
+  .pc-stat-n { font-family: var(--ff); font-size: 14px; font-weight: 700; color: var(--neon); }
+  .pc-stat-l { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .8px; margin-top: 1px; }
+  .pc-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .team-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 4px;
+    padding: 18px; cursor: pointer; transition: border-color .2s;
+  }
+  .team-card:hover { border-color: var(--neon); }
+  .team-tag-line { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .team-logo {
+    width: 44px; height: 44px; border-radius: 4px; background: var(--bg1);
+    border: 1px solid var(--border); display: flex; align-items: center;
+    justify-content: center; font-family: var(--ff); font-size: 16px;
+    font-weight: 700; color: var(--gold); flex-shrink: 0;
+  }
+  .team-name { font-family: var(--ff); font-size: 15px; font-weight: 700; color: var(--text1); }
+  .team-game { font-size: 11px; color: var(--text2); margin-top: 2px; }
+  .team-rank { display: inline-block; background: rgba(255,215,0,.08); border: 1px solid rgba(255,215,0,.25); color: var(--gold); font-size: 10px; font-weight: 700; font-family: var(--ff); padding: 2px 8px; border-radius: 2px; letter-spacing: 1.5px; margin-bottom: 10px; }
+  .need-roles { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+  .need-role { background: rgba(0,229,255,0.06); border: 1px solid rgba(0,229,255,0.2); color: var(--neon); font-size: 10px; font-family: var(--ff); letter-spacing: 1px; padding: 2px 8px; border-radius: 2px; }
+  .team-meta { display: flex; gap: 16px; font-size: 11px; color: var(--text2); }
+  .apply-btn {
+    background: transparent; border: 1px solid var(--neon); color: var(--neon);
+    font-family: var(--ff); font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    padding: 5px 14px; border-radius: 2px; cursor: pointer; text-transform: uppercase;
+    transition: all .2s;
+  }
+  .apply-btn:hover { background: rgba(0,229,255,0.1); }
+  .search-bar {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 2px;
+    color: var(--text1); font-family: var(--fb); font-size: 14px;
+    padding: 10px 14px; outline: none; width: 100%; margin-bottom: 16px;
+    transition: border-color .2s;
+  }
+  .search-bar:focus { border-color: var(--neon); }
+  .search-bar::placeholder { color: var(--text3); }
+
+  /* COMMUNITY */
+  .comm-layout { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+  .game-selector { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; padding: 16px; height: fit-content; }
+  .gs-title { font-family: var(--ff); font-size: 13px; font-weight: 700; letter-spacing: 2px; color: var(--text2); text-transform: uppercase; margin-bottom: 14px; }
+  .game-item {
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    border-radius: 2px; cursor: pointer; border: 1px solid transparent;
+    margin-bottom: 4px; transition: all .2s;
+  }
+  .game-item:hover, .game-item.active { background: var(--bg3); border-color: var(--border2); }
+  .game-item.active { border-color: var(--neon); }
+  .game-icon { width: 32px; height: 32px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .game-info { flex: 1; }
+  .game-iname { font-family: var(--ff); font-size: 13px; font-weight: 700; color: var(--text1); }
+  .game-ionline { font-size: 10px; color: var(--text3); margin-top: 2px; }
+  .game-live { width: 6px; height: 6px; border-radius: 50%; background: #00ff88; flex-shrink: 0; }
+  .comm-header {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 4px;
+    padding: 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 14px;
+  }
+  .comm-game-badge { width: 50px; height: 50px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 24px; background: var(--bg1); border: 1px solid var(--border); }
+  .comm-game-name { font-family: var(--ff); font-size: 20px; font-weight: 700; color: var(--text1); }
+  .comm-online { font-size: 12px; color: #00ff88; margin-top: 3px; }
+  .comm-tabs-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .comm-tab {
+    padding: 7px 16px; border: 1px solid var(--border); border-radius: 2px;
+    font-family: var(--ff); font-size: 12px; font-weight: 700; letter-spacing: 1px;
+    color: var(--text2); cursor: pointer; text-transform: uppercase; transition: all .2s;
+  }
+  .comm-tab:hover, .comm-tab.active { border-color: var(--neon); color: var(--neon); background: rgba(0,229,255,0.05); }
+  .post-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; padding: 16px; margin-bottom: 10px; }
+  .post-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .post-avatar { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border2); background: var(--bg3); display: flex; align-items: center; justify-content: center; font-family: var(--ff); font-size: 12px; font-weight: 700; color: var(--neon); flex-shrink: 0; }
+  .post-user { font-family: var(--ff); font-size: 13px; font-weight: 700; color: var(--text1); }
+  .post-time { font-size: 11px; color: var(--text3); }
+  .post-flair { display: inline-block; font-size: 10px; font-family: var(--ff); font-weight: 700; letter-spacing: 1px; padding: 2px 8px; border-radius: 2px; margin-left: 6px; }
+  .flair-lf { background: rgba(0,229,255,0.08); color: var(--neon); border: 1px solid rgba(0,229,255,0.2); }
+  .flair-disc { background: rgba(255,215,0,0.08); color: var(--gold); border: 1px solid rgba(255,215,0,0.2); }
+  .flair-clip { background: rgba(255,61,107,0.08); color: var(--neon2); border: 1px solid rgba(255,61,107,0.2); }
+  .post-body { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 10px; }
+  .post-foot { display: flex; gap: 16px; }
+  .post-action { font-size: 11px; color: var(--text3); cursor: pointer; font-family: var(--ff); font-weight: 600; letter-spacing: .5px; transition: color .2s; }
+  .post-action:hover { color: var(--neon); }
+  .post-input-bar { background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; padding: 14px; margin-bottom: 16px; display: flex; gap: 10px; }
+  .post-input { flex: 1; background: var(--bg3); border: 1px solid var(--border); border-radius: 2px; color: var(--text1); font-size: 13px; font-family: var(--fb); padding: 8px 12px; outline: none; }
+  .post-input:focus { border-color: var(--neon); }
+  .post-submit { background: var(--neon2); color: #fff; font-family: var(--ff); font-weight: 700; font-size: 11px; letter-spacing: 1.5px; padding: 8px 16px; border: none; border-radius: 2px; cursor: pointer; text-transform: uppercase; white-space: nowrap; }
+
+  /* TOURNAMENTS */
+  .tourn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .section-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .section-badge {
+    font-family: var(--ff); font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    padding: 4px 10px; border-radius: 2px; text-transform: uppercase;
+  }
+  .badge-s { background: rgba(255,215,0,0.12); border: 1px solid rgba(255,215,0,0.35); color: var(--gold); }
+  .badge-a { background: rgba(0,229,255,0.08); border: 1px solid rgba(0,229,255,0.25); color: var(--neon); }
+  .badge-b { background: rgba(100,100,130,0.15); border: 1px solid rgba(100,100,130,0.3); color: #9AB; }
+  .section-title { font-family: var(--ff); font-size: 17px; font-weight: 700; letter-spacing: 2px; color: var(--text1); text-transform: uppercase; }
+  .tourn-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 4px;
+    padding: 16px; cursor: pointer; transition: border-color .2s, background .2s;
+  }
+  .tourn-card:hover { border-color: var(--gold); background: var(--bg3); }
+  .tourn-card.a-tier:hover { border-color: var(--neon); }
+  .tourn-card.b-tier:hover { border-color: #9AB; }
+  .tourn-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .tourn-name { font-family: var(--ff); font-size: 14px; font-weight: 700; color: var(--text1); line-height: 1.3; }
+  .tourn-game-badge { font-size: 18px; }
+  .tourn-org { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .tourn-prize { font-family: var(--ff); font-size: 18px; font-weight: 700; color: var(--gold); margin-bottom: 10px; }
+  .tourn-card.a-tier .tourn-prize { color: var(--neon); font-size: 16px; }
+  .tourn-card.b-tier .tourn-prize { color: #9AB; font-size: 14px; }
+  .tourn-meta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .tourn-meta-item { font-size: 11px; color: var(--text2); display: flex; align-items: center; gap: 4px; }
+  .tourn-status { display: inline-block; font-size: 10px; font-family: var(--ff); font-weight: 700; letter-spacing: 1px; padding: 3px 8px; border-radius: 2px; margin-top: 10px; }
+  .status-live { background: rgba(255,0,68,0.15); border: 1px solid rgba(255,0,68,0.35); color: #FF4455; }
+  .status-reg { background: rgba(0,229,255,0.08); border: 1px solid rgba(0,229,255,0.25); color: var(--neon); }
+  .status-upcoming { background: rgba(255,215,0,0.08); border: 1px solid rgba(255,215,0,0.25); color: var(--gold); }
+  .tourn-divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+  .region-tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .region-tab {
+    padding: 5px 14px; border: 1px solid var(--border); border-radius: 2px;
+    font-family: var(--ff); font-size: 11px; font-weight: 700; letter-spacing: 1px;
+    color: var(--text2); cursor: pointer; text-transform: uppercase; transition: all .2s;
+  }
+  .region-tab:hover, .region-tab.active { border-color: var(--neon); color: var(--neon); background: rgba(0,229,255,0.05); }
+  .section-header-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg1); }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="logo">NEXUS<span>GG</span></div>
+  <div class="nav-tabs">
+    <div class="tab active" onclick="showPage('register',this)">Register</div>
+    <div class="tab" onclick="showPage('findteam',this)">Find Team</div>
+    <div class="tab" onclick="showPage('findplayers',this)">Find Players</div>
+    <div class="tab" onclick="showPage('community',this)">Community</div>
+    <div class="tab" onclick="showPage('tournaments',this)">Tournaments</div>
+  </div>
+  <div class="nav-right">
+    <button class="btn-reg">Sign In</button>
+  </div>
+</nav>
+
+<!-- REGISTER PAGE -->
+<div class="page active" id="page-register" style="max-width:960px;margin:0 auto">
+  <div style="margin-bottom:20px">
+    <div style="font-family:var(--ff);font-size:24px;font-weight:700;letter-spacing:3px;color:var(--text1);margin-bottom:4px">PLAYER REGISTRATION</div>
+    <div style="font-size:13px;color:var(--text2)">Create your competitive profile and get discovered by top teams</div>
+  </div>
+  <div class="register-grid">
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Basic Info</div>
+        <div class="form-row">
+          <label class="form-label">In-Game Name (IGN)</label>
+          <input class="form-input" id="ign-input" placeholder="Your tag e.g. ShadowKill#999" oninput="updatePreview()">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Real Name (Optional)</label>
+          <input class="form-input" placeholder="First Last">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Country</label>
+          <select class="form-select">
+            <option>India</option><option>South Korea</option><option>United States</option>
+            <option>Brazil</option><option>Germany</option><option>China</option>
+            <option>Japan</option><option>Russia</option><option>France</option>
+          </select>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Select Game</div>
+        <div class="game-chips" id="game-chips">
+          <div class="chip sel" onclick="selectGame(this,'Valorant')">VALORANT</div>
+          <div class="chip" onclick="selectGame(this,'CS2')">CS2</div>
+          <div class="chip" onclick="selectGame(this,'BGMI')">BGMI</div>
+          <div class="chip" onclick="selectGame(this,'Dota2')">DOTA 2</div>
+          <div class="chip" onclick="selectGame(this,'LoL')">LEAGUE</div>
+          <div class="chip" onclick="selectGame(this,'Apex')">APEX</div>
+          <div class="chip" onclick="selectGame(this,'R6S')">R6 SIEGE</div>
+          <div class="chip" onclick="selectGame(this,'OW2')">OVERWATCH 2</div>
+          <div class="chip" onclick="selectGame(this,'Free Fire')">FREE FIRE</div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Role / Position</div>
+        <div class="role-chips" id="role-chips">
+          <div class="role-chip sel" onclick="toggleRole(this)">Duelist</div>
+          <div class="role-chip" onclick="toggleRole(this)">Controller</div>
+          <div class="role-chip" onclick="toggleRole(this)">Initiator</div>
+          <div class="role-chip" onclick="toggleRole(this)">Sentinel</div>
+          <div class="role-chip" onclick="toggleRole(this)">IGL</div>
+          <div class="role-chip" onclick="toggleRole(this)">AWPer</div>
+          <div class="role-chip" onclick="toggleRole(this)">Entry Fragger</div>
+          <div class="role-chip" onclick="toggleRole(this)">Support</div>
+          <div class="role-chip" onclick="toggleRole(this)">Mid Laner</div>
+          <div class="role-chip" onclick="toggleRole(this)">Jungler</div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Stats & Rank</div>
+        <div class="form-row">
+          <label class="form-label">Current Rank</label>
+          <select class="form-select" id="rank-select" onchange="updatePreview()">
+            <option>Iron</option><option>Bronze</option><option>Silver</option>
+            <option>Gold</option><option>Platinum</option><option>Diamond</option>
+            <option selected>Ascendant</option><option>Immortal</option><option>Radiant</option>
+          </select>
+        </div>
+        <div class="stats-grid">
+          <div class="form-row">
+            <label class="form-label">K/D Ratio</label>
+            <div class="stat-input-wrap">
+              <input class="form-input" id="kd-input" value="1.84" oninput="updatePreview()">
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Win Rate</label>
+            <div class="stat-input-wrap">
+              <input class="form-input" id="wr-input" value="62" style="padding-right:24px" oninput="updatePreview()">
+              <span class="stat-suffix">%</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Headshot %</label>
+            <div class="stat-input-wrap">
+              <input class="form-input" id="hs-input" value="38" style="padding-right:24px">
+              <span class="stat-suffix">%</span>
+            </div>
+          </div>
+          <div class="form-row">
+            <label class="form-label">Hours Played</label>
+            <input class="form-input" id="hrs-input" value="2400" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:6px">
+          <label class="form-label">Availability</label>
+          <select class="form-select">
+            <option>Open to tryouts</option>
+            <option>Looking for team</option>
+            <option>Casual — not LFT</option>
+            <option>In a team</option>
+          </select>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-title">Profile Preview</div>
+        <div class="profile-preview">
+          <div class="avatar-ring" id="preview-avatar">SH</div>
+          <div class="player-handle" id="preview-name">ShadowKill#999</div>
+          <div class="player-tag">Valorant · India</div>
+          <div class="rank-badge" id="preview-rank">◆ ASCENDANT</div>
+          <div class="stat-row">
+            <div class="stat-item"><div class="stat-num" id="preview-kd">1.84</div><div class="stat-lbl">K/D</div></div>
+            <div class="stat-item"><div class="stat-num" id="preview-wr">62%</div><div class="stat-lbl">Win Rate</div></div>
+            <div class="stat-item"><div class="stat-num" id="preview-hrs">2.4K</div><div class="stat-lbl">Hours</div></div>
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary">Create Profile →</button>
+    </div>
+  </div>
+</div>
+
+<!-- FIND TEAM PAGE -->
+<div class="page" id="page-findteam" style="max-width:1000px;margin:0 auto">
+  <div style="margin-bottom:20px">
+    <div style="font-family:var(--ff);font-size:24px;font-weight:700;letter-spacing:3px;color:var(--text1);margin-bottom:4px">FIND A TEAM</div>
+    <div style="font-size:13px;color:var(--text2)">Browse teams recruiting players right now</div>
+  </div>
+  <div class="finder-layout">
+    <div class="filter-panel">
+      <div class="filter-title">Filters</div>
+      <div class="filter-section">
+        <div class="filter-label">Game</div>
+        <div class="filter-chip active" onclick="toggleFilter(this)">ALL</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">VALORANT</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">CS2</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">BGMI</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">DOTA 2</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">LEAGUE</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">APEX</div>
+      </div>
+      <div class="filter-section">
+        <div class="filter-label">Region</div>
+        <div class="filter-chip active" onclick="toggleFilter(this)">ALL</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">SOUTH ASIA</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">EAST ASIA</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">EUROPE</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">NA</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">LATAM</div>
+      </div>
+      <div class="filter-section">
+        <div class="filter-label">Rank Requirement</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">GOLD+</div>
+        <div class="filter-chip active" onclick="toggleFilter(this)">PLAT+</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">DIAMOND+</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">IMMORTAL+</div>
+      </div>
+      <div class="filter-section">
+        <div class="filter-label">Team Type</div>
+        <div class="filter-chip active" onclick="toggleFilter(this)">SEMI-PRO</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">AMATEUR</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">CASUAL</div>
+      </div>
+    </div>
+    <div>
+      <input class="search-bar" placeholder="Search teams by name, game or role needed...">
+      <div class="cards-grid" id="teams-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FIND PLAYERS PAGE -->
+<div class="page" id="page-findplayers" style="max-width:1000px;margin:0 auto">
+  <div style="margin-bottom:20px">
+    <div style="font-family:var(--ff);font-size:24px;font-weight:700;letter-spacing:3px;color:var(--text1);margin-bottom:4px">FIND PLAYERS</div>
+    <div style="font-size:13px;color:var(--text2)">Recruit skilled players looking for teams</div>
+  </div>
+  <div class="finder-layout">
+    <div class="filter-panel">
+      <div class="filter-title">Filters</div>
+      <div class="filter-section">
+        <div class="filter-label">Game</div>
+        <div class="filter-chip active" onclick="toggleFilter(this)">ALL</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">VALORANT</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">CS2</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">BGMI</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">DOTA 2</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">LEAGUE</div>
+      </div>
+      <div class="filter-section">
+        <div class="filter-label">Role</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">IGL</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">DUELIST</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">SUPPORT</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">AWPER</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">JUNGLER</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">MID</div>
+      </div>
+      <div class="filter-section">
+        <div class="filter-label">Availability</div>
+        <div class="filter-chip active" onclick="toggleFilter(this)">LFT NOW</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">OPEN TRIALS</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">ANY</div>
+      </div>
+      <div class="filter-section">
+        <div class="filter-label">Min Rank</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">GOLD</div>
+        <div class="filter-chip active" onclick="toggleFilter(this)">PLAT</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">DIAMOND</div>
+        <div class="filter-chip" onclick="toggleFilter(this)">IMMORTAL</div>
+      </div>
+    </div>
+    <div>
+      <input class="search-bar" placeholder="Search players by IGN, role or stats...">
+      <div class="cards-grid" id="players-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- COMMUNITY PAGE -->
+<div class="page" id="page-community" style="max-width:1000px;margin:0 auto">
+  <div style="margin-bottom:20px">
+    <div style="font-family:var(--ff);font-size:24px;font-weight:700;letter-spacing:3px;color:var(--text1);margin-bottom:4px">COMMUNITY</div>
+    <div style="font-size:13px;color:var(--text2)">Connect with players in your game's community</div>
+  </div>
+  <div class="comm-layout">
+    <div>
+      <div class="game-selector">
+        <div class="gs-title">Your Game</div>
+        <div class="game-item active" onclick="selectCommunityGame(this,'VALORANT','🎯','12,847')">
+          <div class="game-icon" style="background:rgba(255,70,85,0.15)">🎯</div>
+          <div class="game-info"><div class="game-iname">VALORANT</div><div class="game-ionline">12,847 online</div></div>
+          <div class="game-live"></div>
+        </div>
+        <div class="game-item" onclick="selectCommunityGame(this,'CS2','💥','9,203')">
+          <div class="game-icon" style="background:rgba(255,140,0,0.12)">💥</div>
+          <div class="game-info"><div class="game-iname">CS2</div><div class="game-ionline">9,203 online</div></div>
+          <div class="game-live"></div>
+        </div>
+        <div class="game-item" onclick="selectCommunityGame(this,'BGMI','🔫','7,562')">
+          <div class="game-icon" style="background:rgba(0,200,80,0.12)">🔫</div>
+          <div class="game-info"><div class="game-iname">BGMI</div><div class="game-ionline">7,562 online</div></div>
+          <div class="game-live"></div>
+        </div>
+        <div class="game-item" onclick="selectCommunityGame(this,'DOTA 2','🛡️','6,100')">
+          <div class="game-icon" style="background:rgba(130,60,200,0.12)">🛡️</div>
+          <div class="game-info"><div class="game-iname">DOTA 2</div><div class="game-ionline">6,100 online</div></div>
+          <div class="game-live"></div>
+        </div>
+        <div class="game-item" onclick="selectCommunityGame(this,'LEAGUE OF LEGENDS','⚔️','8,990')">
+          <div class="game-icon" style="background:rgba(0,100,200,0.12)">⚔️</div>
+          <div class="game-info"><div class="game-iname">LEAGUE OF LEGENDS</div><div class="game-ionline">8,990 online</div></div>
+          <div class="game-live"></div>
+        </div>
+        <div class="game-item" onclick="selectCommunityGame(this,'APEX LEGENDS','🌀','4,311')">
+          <div class="game-icon" style="background:rgba(255,61,107,0.12)">🌀</div>
+          <div class="game-info"><div class="game-iname">APEX LEGENDS</div><div class="game-ionline">4,311 online</div></div>
+          <div class="game-live"></div>
+        </div>
+        <div class="game-item" onclick="selectCommunityGame(this,'FREE FIRE','🔥','5,780')">
+          <div class="game-icon" style="background:rgba(255,100,20,0.12)">🔥</div>
+          <div class="game-info"><div class="game-iname">FREE FIRE</div><div class="game-ionline">5,780 online</div></div>
+          <div class="game-live"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="comm-header">
+        <div class="comm-game-badge" id="comm-badge">🎯</div>
+        <div>
+          <div class="comm-game-name" id="comm-game-name">VALORANT</div>
+          <div class="comm-online" id="comm-online">● 12,847 players online</div>
+        </div>
+      </div>
+      <div class="comm-tabs-row">
+        <div class="comm-tab active" onclick="toggleCommTab(this)">FEED</div>
+        <div class="comm-tab" onclick="toggleCommTab(this)">LFT POSTS</div>
+        <div class="comm-tab" onclick="toggleCommTab(this)">CLIPS</div>
+        <div class="comm-tab" onclick="toggleCommTab(this)">SCRIMS</div>
+      </div>
+      <div class="post-input-bar">
+        <input class="post-input" placeholder="Post a clip, question, or LFT thread...">
+        <button class="post-submit">Post</button>
+      </div>
+      <div id="comm-posts"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOURNAMENTS PAGE -->
+<div class="page" id="page-tournaments" style="max-width:1000px;margin:0 auto">
+  <div style="margin-bottom:20px">
+    <div style="font-family:var(--ff);font-size:24px;font-weight:700;letter-spacing:3px;color:var(--text1);margin-bottom:4px">TOURNAMENTS</div>
+    <div style="font-size:13px;color:var(--text2)">Global S-Tier and regional A/B-Tier competitive events</div>
+  </div>
+  <div class="section-header-row">
+    <div class="section-head"><span class="section-badge badge-s">S TIER</span><span class="section-title">Global Championships</span></div>
+  </div>
+  <div class="tourn-grid" id="s-tier-grid"></div>
+  <div class="tourn-divider"></div>
+  <div class="section-header-row">
+    <div class="section-head"><span class="section-badge badge-a">A TIER</span><span class="section-title">National & Regional</span></div>
+  </div>
+  <div class="region-tabs" id="region-tabs">
+    <div class="region-tab active" onclick="filterRegion(this,'ALL')">ALL</div>
+    <div class="region-tab" onclick="filterRegion(this,'INDIA')">INDIA</div>
+    <div class="region-tab" onclick="filterRegion(this,'SOUTH KOREA')">SOUTH KOREA</div>
+    <div class="region-tab" onclick="filterRegion(this,'CHINA')">CHINA</div>
+    <div class="region-tab" onclick="filterRegion(this,'BRAZIL')">BRAZIL</div>
+    <div class="region-tab" onclick="filterRegion(this,'EUROPE')">EUROPE</div>
+    <div class="region-tab" onclick="filterRegion(this,'NA')">NORTH AMERICA</div>
+    <div class="region-tab" onclick="filterRegion(this,'JAPAN')">JAPAN</div>
+  </div>
+  <div class="tourn-grid" id="a-tier-grid"></div>
+  <div class="tourn-divider"></div>
+  <div class="section-header-row">
+    <div class="section-head"><span class="section-badge badge-b">B TIER</span><span class="section-title">Open Qualifiers</span></div>
+  </div>
+  <div class="tourn-grid" id="b-tier-grid"></div>
+</div>
+
+<script>
+const TEAMS = [
+  { name:'Velocity Esports', game:'VALORANT', rank:'Immortal+', region:'South Asia', logo:'VE', roles:['IGL','Duelist'], members:'4/5', type:'Semi-Pro', status:'Recruiting' },
+  { name:'Storm Rising', game:'CS2', rank:'Diamond+', region:'Europe', logo:'SR', roles:['AWPer','Rifler'], members:'3/5', type:'Semi-Pro', status:'Recruiting' },
+  { name:'Alpha Squad India', game:'BGMI', rank:'Plat+', region:'South Asia', logo:'AS', roles:['Fragger','Support'], members:'3/4', type:'Amateur', status:'Tryouts Open' },
+  { name:'Dragon Force GG', game:'DOTA 2', rank:'Divine+', region:'East Asia', logo:'DF', roles:['Pos 4','Pos 5'], members:'3/5', type:'Semi-Pro', status:'Recruiting' },
+  { name:'Neon Blaze', game:'VALORANT', rank:'Ascendant+', region:'South Asia', logo:'NB', roles:['Sentinel','Initiator'], members:'4/5', type:'Semi-Pro', status:'Recruiting' },
+  { name:'Code Red Clan', game:'APEX', rank:'Diamond+', region:'NA', logo:'CR', roles:['Fragger','IGL'], members:'2/3', type:'Amateur', status:'Recruiting' },
+];
+
+const PLAYERS = [
+  { ign:'ShadowKill', game:'VALORANT', role:'Duelist', rank:'Radiant', kd:'2.1', wr:'68', hs:'44', hrs:'3100', status:'LFT', country:'India' },
+  { ign:'Kr4zy_Aim', game:'CS2', role:'AWPer', rank:'Global Elite', kd:'1.95', wr:'61', hs:'52', hrs:'2800', status:'Trials Open', country:'Germany' },
+  { ign:'GhostRifle', game:'BGMI', role:'Fragger', rank:'Conqueror', kd:'4.2', wr:'74', hs:'38', hrs:'1900', status:'LFT', country:'India' },
+  { ign:'MidLord99', game:'LEAGUE', role:'Mid Laner', rank:'Master', kd:'7.2', wr:'56', hs:'—', hrs:'2100', status:'LFT', country:'South Korea' },
+  { ign:'SilentOps', game:'VALORANT', role:'Sentinel', rank:'Immortal 3', kd:'1.77', wr:'58', hs:'32', hrs:'2600', status:'Trials Open', country:'India' },
+  { ign:'EntryGod', game:'CS2', role:'Entry Fragger', rank:'Faceit 10', kd:'2.3', wr:'64', hs:'47', hrs:'4200', status:'LFT', country:'Brazil' },
+];
+
+const POSTS = [
+  { user:'Kr4zyFrag', init:'KF', flair:'flair-lf', flairTxt:'LFT', time:'2m ago', body:'IGL Main looking for serious Valorant team. Radiant peak, 58% WR over 500 games. Available 7PM–12AM IST daily. DM for tracker.' },
+  { user:'ProCoach_Dev', init:'PC', flair:'flair-disc', flairTxt:'DISCUSSION', time:'14m ago', body:'Hot take: Indian Valorant scene needs a proper academy system like VCT Game Changers. Too many talents getting lost.' },
+  { user:'GhostSnipe', init:'GS', flair:'flair-clip', flairTxt:'CLIP', time:'31m ago', body:'4K on pistol round clutch in ranked. IGL called it perfectly. This is why comms matter. Dropped the VOD link in Discord.' },
+  { user:'TeamAlphaIGL', init:'TA', flair:'flair-lf', flairTxt:'LFT', time:'1h ago', body:'ALPHA SQUAD recruiting: Need 1 Duelist main for scrim team targeting VCT APAC Open. Diamond+ only. Trial this weekend.' },
+];
+
+const S_TOURNAMENTS = [
+  { name:'Valorant Champions 2025', game:'🎯', org:'Riot Games', prize:'$2,250,000', teams:'16', date:'Aug 2–24, 2025', loc:'Istanbul, Turkey', status:'reg', statusTxt:'REGISTRATION OPEN' },
+  { name:'The International 2025', game:'🛡️', org:'Valve', prize:'$10,000,000+', teams:'16', date:'Sep 12–28, 2025', loc:'Copenhagen, Denmark', status:'upcoming', statusTxt:'UPCOMING' },
+  { name:'IEM Cologne 2025', game:'💥', org:'ESL', prize:'$1,000,000', teams:'24', date:'Jul 1–13, 2025', loc:'Cologne, Germany', status:'reg', statusTxt:'REGISTRATION OPEN' },
+  { name:'League of Legends Worlds', game:'⚔️', org:'Riot Games', prize:'$2,500,000', teams:'22', date:'Oct 3–Nov 2, 2025', loc:'Paris, France', status:'upcoming', statusTxt:'UPCOMING' },
+  { name:'BGMI World Series', game:'🔫', org:'Krafton', prize:'$500,000', teams:'16', date:'Jun 15–22, 2025', loc:'Seoul, South Korea', status:'live', statusTxt:'LIVE NOW' },
+  { name:'Apex Legends Global Series', game:'🌀', org:'EA', prize:'$5,000,000', teams:'40', date:'Mar–Dec 2025', loc:'Multiple Venues', status:'live', statusTxt:'LIVE NOW' },
+];
+
+const A_TOURNAMENTS = [
+  { name:'BGMI India Series Season 5', game:'🔫', org:'Krafton India', prize:'₹1,00,00,000', teams:'24', date:'Jun 5–12, 2025', loc:'Mumbai, India', status:'reg', statusTxt:'REGISTRATION OPEN', region:'INDIA' },
+  { name:'Valorant Challengers India', game:'🎯', org:'Riot / Skyesports', prize:'₹50,00,000', teams:'16', date:'Jul 8–18, 2025', loc:'New Delhi, India', status:'upcoming', statusTxt:'UPCOMING', region:'INDIA' },
+  { name:'Free Fire India Championship', game:'🔥', org:'Garena India', prize:'₹80,00,000', teams:'28', date:'May 20–27, 2025', loc:'Bangalore, India', status:'live', statusTxt:'LIVE NOW', region:'INDIA' },
+  { name:'KeSPA Cup 2025', game:'⚔️', org:'KeSPA', prize:'₩500,000,000', teams:'8', date:'Jun 1–5, 2025', loc:'Seoul', status:'reg', statusTxt:'REGISTRATION OPEN', region:'SOUTH KOREA' },
+  { name:'CBLOL Split 1', game:'⚔️', org:'Riot Games Brazil', prize:'R$200,000', teams:'10', date:'Jan–Apr 2025', loc:'São Paulo', status:'live', statusTxt:'LIVE NOW', region:'BRAZIL' },
+  { name:'ESL Meisterschaft', game:'💥', org:'ESL Germany', prize:'€50,000', teams:'16', date:'Aug 10–18, 2025', loc:'Berlin', status:'upcoming', statusTxt:'UPCOMING', region:'EUROPE' },
+  { name:'LCK Spring 2025', game:'⚔️', org:'Riot Korea', prize:'₩300,000,000', teams:'10', date:'Jan–Mar 2025', loc:'Seoul', status:'live', statusTxt:'LIVE NOW', region:'SOUTH KOREA' },
+  { name:'NA Challengers Circuit', game:'🎯', org:'Riot Games NA', prize:'$100,000', teams:'12', date:'Jul 15–Aug 5, 2025', loc:'Los Angeles, USA', status:'reg', statusTxt:'REGISTRATION OPEN', region:'NA' },
+];
+
+const B_TOURNAMENTS = [
+  { name:'ESL India Premiere League', game:'💥', org:'ESL India', prize:'₹10,00,000', teams:'64', date:'Open · Rolling', loc:'Online', status:'reg', statusTxt:'REGISTRATION OPEN', region:'INDIA' },
+  { name:'Skyesports Championship', game:'🎯', org:'Skyesports', prize:'₹25,00,000', teams:'32', date:'May–Jun 2025', loc:'Online / Hyderabad', status:'reg', statusTxt:'REGISTRATION OPEN', region:'INDIA' },
+  { name:'Nodwin Gaming Qualifier', game:'🔫', org:'Nodwin Gaming', prize:'₹5,00,000', teams:'128', date:'Open · Weekly', loc:'Online', status:'live', statusTxt:'LIVE NOW', region:'INDIA' },
+];
+
+function renderTeams() {
+  const grid = document.getElementById('teams-grid');
+  grid.innerHTML = TEAMS.map(t => `
+    <div class="team-card">
+      <div class="team-tag-line">
+        <div class="team-logo">${t.logo}</div>
+        <div><div class="team-name">${t.name}</div><div class="team-game">${t.game} · ${t.region}</div></div>
+      </div>
+      <div class="team-rank">◆ ${t.rank}</div>
+      <div class="need-roles">${t.roles.map(r=>`<span class="need-role">${r}</span>`).join('')}</div>
+      <div class="team-meta">
+        <span class="tourn-meta-item">👥 ${t.members} members</span>
+        <span class="tourn-meta-item">${t.type}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+        <span style="font-size:11px;color:#00ff88;font-family:var(--ff);font-weight:700">● ${t.status}</span>
+        <button class="apply-btn">Apply</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderPlayers() {
+  const grid = document.getElementById('players-grid');
+  grid.innerHTML = PLAYERS.map(p => `
+    <div class="player-card">
+      <div class="pc-head">
+        <div class="pc-avatar">${p.ign.substring(0,2).toUpperCase()}</div>
+        <div><div class="pc-name">${p.ign}</div><div class="pc-game">${p.game} · ${p.country}</div></div>
+      </div>
+      <div class="pc-role">${p.role}</div>
+      <div style="font-size:12px;color:var(--gold);font-family:var(--ff);font-weight:700;margin-bottom:10px">◆ ${p.rank}</div>
+      <div class="pc-stats">
+        <div class="pc-stat"><div class="pc-stat-n">${p.kd}</div><div class="pc-stat-l">K/D</div></div>
+        <div class="pc-stat"><div class="pc-stat-n">${p.wr}%</div><div class="pc-stat-l">Win%</div></div>
+        <div class="pc-stat"><div class="pc-stat-n">${p.hs}</div><div class="pc-stat-l">HS%</div></div>
+      </div>
+      <div class="pc-foot">
+        <span style="font-size:11px;color:${p.status==='LFT'?'#00ff88':'var(--gold)'};font-family:var(--ff);font-weight:700">● ${p.status}</span>
+        <button class="apply-btn">Invite</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderPosts(game) {
+  document.getElementById('comm-posts').innerHTML = POSTS.map(p => `
+    <div class="post-card">
+      <div class="post-head">
+        <div class="post-avatar">${p.init}</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:4px">
+            <span class="post-user">${p.user}</span>
+            <span class="post-flair ${p.flair}">${p.flairTxt}</span>
+          </div>
+          <div class="post-time" style="margin-top:2px">${p.time} · ${game}</div>
+        </div>
+      </div>
+      <div class="post-body">${p.body}</div>
+      <div class="post-foot">
+        <span class="post-action">👍 Like</span>
+        <span class="post-action">💬 Comment</span>
+        <span class="post-action">🔗 Share</span>
+        <span class="post-action">🔔 Follow</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderTournaments(region) {
+  const statusClass = s => s==='live'?'status-live':s==='reg'?'status-reg':'status-upcoming';
+  const renderCard = (t, tier) => `
+    <div class="tourn-card ${tier}">
+      <div class="tourn-top">
+        <div><div class="tourn-name">${t.name}</div><div class="tourn-org">${t.org}</div></div>
+        <div class="tourn-game-badge">${t.game}</div>
+      </div>
+      <div class="tourn-prize">${t.prize}</div>
+      <div class="tourn-meta">
+        <span class="tourn-meta-item">📅 ${t.date}</span>
+        <span class="tourn-meta-item">📍 ${t.loc}</span>
+        <span class="tourn-meta-item">👥 ${t.teams} teams</span>
+      </div>
+      <div><span class="tourn-status ${statusClass(t.status)}">${t.statusTxt}</span></div>
+    </div>`;
+  document.getElementById('s-tier-grid').innerHTML = S_TOURNAMENTS.map(t=>renderCard(t,'')).join('');
+  const filteredA = region==='ALL' ? A_TOURNAMENTS : A_TOURNAMENTS.filter(t=>t.region===region);
+  document.getElementById('a-tier-grid').innerHTML = filteredA.map(t=>renderCard(t,'a-tier')).join('');
+  document.getElementById('b-tier-grid').innerHTML = B_TOURNAMENTS.map(t=>renderCard(t,'b-tier')).join('');
+}
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el) el.classList.add('active');
+}
+
+function selectGame(el, game) {
+  document.querySelectorAll('#game-chips .chip').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+
+function toggleRole(el) { el.classList.toggle('sel'); }
+function toggleFilter(el) { el.classList.toggle('active'); }
+
+function toggleCommTab(el) {
+  document.querySelectorAll('.comm-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function selectCommunityGame(el, name, icon, online) {
+  document.querySelectorAll('.game-item').forEach(g=>g.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('comm-badge').textContent = icon;
+  document.getElementById('comm-game-name').textContent = name;
+  document.getElementById('comm-online').textContent = '● '+online+' players online';
+  renderPosts(name);
+}
+
+function filterRegion(el, region) {
+  document.querySelectorAll('.region-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderTournaments(region);
+}
+
+function updatePreview() {
+  const ign = document.getElementById('ign-input').value || 'ShadowKill#999';
+  const rank = document.getElementById('rank-select').value || 'Ascendant';
+  const kd = document.getElementById('kd-input').value || '1.84';
+  const wr = document.getElementById('wr-input').value || '62';
+  const hrs = parseInt(document.getElementById('hrs-input').value) || 2400;
+  const initials = ign.replace(/#.*/,'').substring(0,2).toUpperCase();
+  document.getElementById('preview-avatar').textContent = initials;
+  document.getElementById('preview-name').textContent = ign;
+  document.getElementById('preview-rank').textContent = '◆ '+rank.toUpperCase();
+  document.getElementById('preview-kd').textContent = kd;
+  document.getElementById('preview-wr').textContent = wr+'%';
+  document.getElementById('preview-hrs').textContent = hrs>=1000?(hrs/1000).toFixed(1)+'K':hrs;
+}
+
+renderTeams();
+renderPlayers();
+renderPosts('VALORANT');
+renderTournaments('ALL');
+</script>
+</body>
+</html>
